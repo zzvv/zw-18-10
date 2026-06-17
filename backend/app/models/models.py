@@ -131,6 +131,7 @@ class Expense(Base):
     __tablename__ = "expenses"
     id = Column(Integer, primary_key=True, index=True)
     vehicle_id = Column(Integer, ForeignKey("vehicles.id"), nullable=False)
+    dispatch_order_id = Column(Integer, ForeignKey("dispatch_orders.id"), nullable=True)
     expense_type = Column(Enum(ExpenseType), nullable=False)
     amount = Column(DECIMAL(10, 2), default=0)
     date = Column(DateTime)
@@ -138,3 +139,4 @@ class Expense(Base):
     remark = Column(Text)
     created_at = Column(DateTime, server_default=func.now())
     vehicle = relationship("Vehicle")
+    dispatch_order = relationship("DispatchOrder")

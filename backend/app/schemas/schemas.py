@@ -171,6 +171,7 @@ class MaintenanceRecordCreate(BaseModel):
 class ExpenseOut(BaseModel):
     id: int
     vehicle_id: int
+    dispatch_order_id: Optional[int] = None
     expense_type: str
     amount: Decimal
     date: Optional[datetime] = None
@@ -178,14 +179,22 @@ class ExpenseOut(BaseModel):
     remark: Optional[str] = None
     created_at: datetime
     vehicle: Optional[VehicleOut] = None
+    dispatch_order: Optional[DispatchOrderOut] = None
 
     class Config:
         from_attributes = True
 
 class ExpenseCreate(BaseModel):
     vehicle_id: int
+    dispatch_order_id: Optional[int] = None
     expense_type: str
     amount: Decimal
+    date: Optional[datetime] = None
+    mileage: Optional[int] = None
+    remark: Optional[str] = None
+
+class ExpenseUpdate(BaseModel):
+    amount: Optional[Decimal] = None
     date: Optional[datetime] = None
     mileage: Optional[int] = None
     remark: Optional[str] = None

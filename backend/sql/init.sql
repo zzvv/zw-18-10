@@ -90,13 +90,15 @@ CREATE TABLE IF NOT EXISTS maintenance_records (
 CREATE TABLE IF NOT EXISTS expenses (
     id INT AUTO_INCREMENT PRIMARY KEY,
     vehicle_id INT NOT NULL,
+    dispatch_order_id INT,
     expense_type ENUM('fuel','repair','toll','parking','insurance','other') NOT NULL,
     amount DECIMAL(10,2) DEFAULT 0,
     date DATETIME,
     mileage INT,
     remark TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (vehicle_id) REFERENCES vehicles(id)
+    FOREIGN KEY (vehicle_id) REFERENCES vehicles(id),
+    FOREIGN KEY (dispatch_order_id) REFERENCES dispatch_orders(id)
 );
 
 INSERT INTO users (username, password_hash, real_name, phone, role) VALUES
@@ -129,10 +131,12 @@ INSERT INTO maintenance_records (vehicle_id, maintenance_type, scheduled_date, a
 (5, 'insurance', '2024-06-15', NULL, 100000, 4500.00, '交强险+商业险续保', '保险公司', 'scheduled'),
 (3, 'maintenance', '2024-05-15', '2024-05-15', 28000, 800.00, '常规保养', '4S店', 'completed');
 
-INSERT INTO expenses (vehicle_id, expense_type, amount, date, mileage, remark) VALUES
-(1, 'fuel', 380.00, '2024-06-01', 45450, '客户接待往返'),
-(2, 'fuel', 520.00, '2024-06-01', 69480, '天津出差往返'),
-(1, 'toll', 25.00, '2024-06-01', 45450, '机场高速'),
-(2, 'toll', 85.00, '2024-06-01', 69480, '京津高速往返'),
-(1, 'parking', 45.00, '2024-06-01', 45450, '机场停车'),
-(3, 'fuel', 280.00, '2024-06-02', 28500, '校园招聘');
+INSERT INTO expenses (vehicle_id, dispatch_order_id, expense_type, amount, date, mileage, remark) VALUES
+(1, 1, 'fuel', 180.00, '2024-06-01', 45450, '调度单[CC202406010001]自动同步-fuel'),
+(1, 1, 'toll', 25.00, '2024-06-01', 45450, '调度单[CC202406010001]自动同步-toll'),
+(2, 2, 'fuel', 280.00, '2024-06-01', 69480, '调度单[CC202406010002]自动同步-fuel'),
+(2, 2, 'toll', 85.00, '2024-06-01', 69480, '调度单[CC202406010002]自动同步-toll'),
+(1, NULL, 'fuel', 200.00, '2024-05-28', 45000, '月初加油'),
+(2, NULL, 'fuel', 240.00, '2024-05-30', 69000, '出差前加油'),
+(1, NULL, 'parking', 45.00, '2024-06-01', 45450, '机场停车'),
+(3, NULL, 'fuel', 280.00, '2024-06-02', 28500, '校园招聘');

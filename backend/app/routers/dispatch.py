@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from typing import List, Optional
 from datetime import datetime
 from app.core.database import get_db
-from app.models.models import DispatchOrder, Vehicle, Driver
+from app.models.models import DispatchOrder, Vehicle, Driver, Expense, ExpenseType
 from app.schemas.schemas import DispatchOrderOut, DispatchOrderCreate, DispatchAssign, DispatchStart, DispatchComplete
 from app.routers.auth import get_current_user, require_role
 
@@ -64,4 +64,27 @@ def complete_dispatch(oid: int, data: DispatchComplete, db: Session = Depends(ge
         if vehicle:
             vehicle.status = "available"
             vehicle.current_mileage = data.end_mileage
-    db.commit(); return {"message": "还车成功"}
+    db.flush()
+    expense_defs = [
+        (ExpenseType.FUEL, data.fuel_cost),
+        (ExpenseType.TOLL, data.toll_cost),
+        (ExpenseType.PARKING, data.parking_cost),
+    ]
+    for expense_type, amount in expense_defs:
+        if amount and amount > 0:
+            existing = db.query(Expense).filter(
+                Expense.dispatch_order_id == order.id,
+                Expense.expense_type == expense_type
+            ).first()
+            if not existing:
+                expense = Expense(
+                    vehicle_id=order.vehicle_id,
+                    dispatch_order_id=order.id,
+                    expense_type=expense_type,
+                    amount=amount,
+                    date=order.actual_end,
+                    mileage=data.end_mileage,
+                    remark=f"调度单[{order.order_no}]自动同步-{expense_type.value}"
+                )
+                db.add(expense)
+    db.commit(); return {"message": "还车成功，费用已同步"}
